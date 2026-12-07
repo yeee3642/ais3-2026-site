@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順藤摸瓜：從政府標案逐層拆解公部門軟硬體供應鏈的潛在曝險</title>
+<style>
+:root { color-scheme: light dark; --page:#f7f7f5; --surface:#ffffff; --text:#111110; --text-2:#52514e; --muted:#85837d; --border:#dcdbd4; --accent:#1c5cab; --accent-soft:rgba(28,92,171,.08); --warn-bg:#fff8eb; --warn-border:#e0a84b; }
+@media (prefers-color-scheme: dark) { :root { --page:#0d0f12; --surface:#16191e; --text:#eef0f4; --text-2:#b4bac4; --muted:#7e8591; --border:#2b313b; --accent:#63a4ff; --accent-soft:rgba(99,164,255,.12); --warn-bg:#2a2112; --warn-border:#8a6a2e; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--text); }
+body { font: 15px/1.75 system-ui,-apple-system,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 48px 24px 64px; }
+header h1 { font-size: 28px; line-height: 1.35; margin: 0 0 8px; }
+.sub { color: var(--text-2); margin: 0 0 18px; }
+.note { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 10px 14px; margin: 0 0 22px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 0 0 10px; }
+.tool { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; transition: border-color .15s, background .15s; }
+.tool:hover, .tool:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.tool b { display: block; font-size: 17px; color: var(--accent); margin-bottom: 4px; }
+.tool span { display: block; color: var(--text-2); font-size: 14px; }
+.tool small { display: block; color: var(--muted); margin-top: 8px; font-size: 12px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+article h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+article h3 { font-size: 17px; margin: 28px 0 8px; }
+article table { border-collapse: collapse; margin: 12px 0 18px; font-size: 14px; display: block; overflow-x: auto; }
+article th, article td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+article th { background: var(--surface); white-space: nowrap; }
+article blockquote { margin: 12px 0; padding: 2px 14px; border-left: 3px solid var(--border); color: var(--text-2); }
+article code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 48px; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>順藤摸瓜：從政府標案逐層拆解公部門軟硬體供應鏈的潛在曝險</h1>
+<p class="sub">2026 AIS3 資安專題黑客松作品（主題：公部門軟硬體供應鏈安全）・資料截至 2026-10-30</p>
+<p class="note"><strong>潛在曝險，不是確定的漏洞。</strong>所有結果都是依公開採購資料推論的潛在曝險，是盤點的線索，不代表機關確實存在漏洞。</p>
+<div class="tools">
+<a class="tool" href="decision_engine.html"><b>多維度決策引擎 →</b><span>五維度雷達拆解、跨來源衝突檢視、新情報即時匯入重評模擬；逐案明細與機關彙總可以排序、下載。</span><small>decision_engine.html・7.2 MB</small></a>
+<a class="tool" href="chain_graph.html"><b>潛在曝險關係鏈圖 →</b><span>可以從廠牌、得標廠商或機關出發，逐層展開；下方有可排序、可下載的表格。</span><small>chain_graph.html・5.3 MB</small></a>
+</div>
+<p class="hint">兩個網頁都把資料內嵌在檔案裡，第一次開啟要下載 5～7 MB，請稍候幾秒。</p>
+</header>
+<article>
+<p>2026 AIS3 Hackathon 作品，主題是公部門軟硬體供應鏈安全。</p>
+<p>我們把每一件政府標案拆成一條鏈：</p>
+<p><strong>機關 → 得標廠商 → 原廠／廠牌 → 產品 → 漏洞</strong></p>
+<p>鏈上每一段都留下依據；推不下去就停在那一層，不硬猜。每一種推論猜對幾成，都用資料量過。</p>
+<p>所有結果都是依公開採購資料推論的<strong>潛在曝險</strong>，是盤點的線索，不代表機關確實存在漏洞。</p>
+<h2>要回答的問題</h2>
+<p>主辦單位的提問：</p>
+<blockquote>
+<p>機關採購過的軟硬體可能與哪些已知漏洞有關？判斷的可信度如何？應優先盤點、處理哪些項目？</p>
+</blockquote>
+<p>先看結論：</p>
+<table>
+<thead>
+<tr>
+<th>提問</th>
+<th>我們的答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可能與哪些已知漏洞有關</td>
+<td>推得出廠牌的有 4,339 筆、923 個機關，國際與本土兩種漏洞來源都接上</td>
+</tr>
+<tr>
+<td>判斷的可信度如何</td>
+<td>每一種推論都量過：三種依據的準確率在 98.2% 以上；另一種只有 60.8%，標為信心低、只當候選。推不出來的 52.6% 明確標為盲區</td>
+</tr>
+<tr>
+<td>應優先盤點哪些</td>
+<td>最優先的 P1 有 369 筆、209 個機關：信心高、已對到產品、決標後又有已遭利用的漏洞公布</td>
+</tr>
+</tbody>
+</table>
+<p>主辦單位給了三包資料：決標公告、產品名錄、漏洞。三包之間沒有現成的關聯，難處有四個：</p>
+<ul>
+<li><strong>案名很少寫廠牌。</strong> 52,445 件標案裡，案名寫出廠牌或產品的只有 4.6%。</li>
+<li><strong>得標廠商不等於原廠。</strong> 把防火牆賣給機關的是經銷商，出漏洞的是原廠的產品。</li>
+<li><strong>沒有版本。</strong> 公告不寫買的是哪一版。</li>
+<li><strong>本土產品不在國際漏洞資料庫裡。</strong> 公文、差勤這類系統的漏洞，多半只出現在 TWCERT/CC 的台灣漏洞公告（TVN）。</li>
+</ul>
+<h2>做法</h2>
+<ol>
+<li><strong>把公告還原成標案。</strong> 同機關、同案號的多則公告併成一件，廠商名稱統一寫法。得到 52,445 件標案、4,003 個機關、6,343 家得標廠商。</li>
+<li><strong>推原廠。</strong> 用四種依據，每一種都量過準確率（見下一節）。</li>
+<li><strong>接漏洞。</strong> 國際產品用美國國家漏洞資料庫（NVD）的產品編號接上漏洞，並標出已知遭利用的（美國 CISA 的 KEV 清單）；本土產品接 TVN。</li>
+<li><strong>排順序。</strong> 依信心、有沒有對到產品、決標後有沒有已遭利用的漏洞，分成 P1、P2、P3。</li>
+<li><strong>標支援期限。</strong> 用產品生命週期資料，標出產品還在不在原廠的支援期限內。</li>
+<li><strong>整理成人看得懂的樣子。</strong> Excel 總表、互動式關係鏈圖、給機關的通知草稿。</li>
+</ol>
+<p>整條管線一個指令重跑，約兩到三分鐘。</p>
+<h2>判斷的可信度：用遮蔽測試量</h2>
+<p>把案名寫了廠牌的 2,397 件標案當考題：把廠牌遮掉，看其他依據猜不猜得回來。</p>
+<table>
+<thead>
+<tr>
+<th>依據</th>
+<th>意思</th>
+<th>猜得出來</th>
+<th>猜對</th>
+<th>準確率</th>
+<th>信心</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>案名明寫</td>
+<td>案名直接寫了廠牌或產品</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>高</td>
+</tr>
+<tr>
+<td>同機關續約鏈</td>
+<td>同一個機關、去掉年度後同名的另一件標案寫了廠牌</td>
+<td>820</td>
+<td>807</td>
+<td>98.4%</td>
+<td>高</td>
+</tr>
+<tr>
+<td>得標廠商即原廠</td>
+<td>得標廠商自己就是原廠（只用在公文、差勤這類應用系統）</td>
+<td>113</td>
+<td>113</td>
+<td>100.0%</td>
+<td>高</td>
+</tr>
+<tr>
+<td>廠商慣賣此廠牌（嚴格）</td>
+<td>這家廠商在別的機關、同類的標案，八成以上是同一個牌子</td>
+<td>612</td>
+<td>601</td>
+<td>98.2%</td>
+<td>高</td>
+</tr>
+<tr>
+<td>廠商慣賣此廠牌（寬鬆）</td>
+<td>同上，但只要求六成</td>
+<td>538</td>
+<td>327</td>
+<td>60.8%</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p>信心等級不是人訂的：準確率九成以上標「高」，七成以上標「中」，其餘標「低」；考題不到 30 題的也一律標「低」。信心低的只當候選，不算推得出原廠。
+「廠商慣賣此廠牌」依標案類別分開量，表裡這兩列是考題最多的軟體與載具類。</p>
+<p>要注意的是，考題都是案名肯寫廠牌的標案，以軟體授權居多，所以數字偏樂觀。</p>
+<h2>每件標案拆到哪裡</h2>
+<table>
+<thead>
+<tr>
+<th>拆到哪裡</th>
+<th>標案數</th>
+<th>佔比</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>知道廠牌</td>
+<td>4,306</td>
+<td>8.2%</td>
+<td>推得出原廠或廠牌，可以接漏洞</td>
+</tr>
+<tr>
+<td>客製或本土系統</td>
+<td>18,281</td>
+<td>34.9%</td>
+<td>程式由得標廠商開發或維護，鏈條到廠商就算完整</td>
+</tr>
+<tr>
+<td>服務類</td>
+<td>2,205</td>
+<td>4.2%</td>
+<td>顧問、稽核、駐點人力，沒有產品可以盤點</td>
+</tr>
+<tr>
+<td>盲區</td>
+<td>27,579</td>
+<td>52.6%</td>
+<td>背後有第三方產品，卻不知道是誰的</td>
+</tr>
+</tbody>
+</table>
+<p>盲區超過一半。這是公開資料的極限，我們照實標出來，不把它當成「沒有風險」。</p>
+<h2>可能與哪些漏洞有關，先處理哪些</h2>
+<p>推得出廠牌的潛在曝險有 4,339 筆（信心高或中；一件標案的一個廠牌算一筆），涉及 923 個機關。另外 1,193 筆信心低，只當候選。</p>
+<p>每一筆有兩個漏洞數。<strong>上界</strong>是這個廠牌或產品在資料期間內的全部高風險漏洞；<strong>決標後</strong>只算決標日之後才公布的，比較接近實際。</p>
+<table>
+<thead>
+<tr>
+<th>優先度</th>
+<th>條件</th>
+<th>筆數</th>
+<th>機關數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>信心高、已對到產品、決標後有已遭利用的漏洞公布</td>
+<td>369</td>
+<td>209</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>信心高且決標後有高風險漏洞；或信心中但有已遭利用的漏洞</td>
+<td>2,409</td>
+<td>687</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>其餘有對到漏洞的（含信心低的候選）</td>
+<td>1,724</td>
+<td>618</td>
+</tr>
+</tbody>
+</table>
+<h3>多維度決策引擎：從優先度分級走到可執行動作</h3>
+<p>每次取得一筆新的資安情報（CVE、KEV、EPSS 更新、原廠 CSAF／VEX、OSV、SBOM），系統不只是增加一列資料，而是重新評估已經建立的產品關聯：先經過別名去重、CPE／PURL 對應（橋接 150 組套件識別碼）與來源衝突保留（偵測並保留 297 筆原廠與 NVD 差異，採原廠公告優先、版本未知不硬判定），再依<strong>嚴重度、利用情資、產品適用性、證據品質、供應鏈健康度</strong>五個維度分流成五種可執行的處理動作：</p>
+<table>
+<thead>
+<tr>
+<th>處理動作</th>
+<th>筆數</th>
+<th>機關數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>優先盤點</td>
+<td>367</td>
+<td>207</td>
+<td>信心達標、對到具體產品（或關鍵邊界設備），且具已遭利用漏洞、高危利用情資或已過支援期限</td>
+</tr>
+<tr>
+<td>原廠修補核對</td>
+<td>885</td>
+<td>271</td>
+<td>具原廠／TWCERT 修補依據、原廠直接維運，或跨來源衝突需依原廠公告核實修補</td>
+</tr>
+<tr>
+<td>確認版本</td>
+<td>2,730</td>
+<td>846</td>
+<td>版本未知不硬判定，或僅到廠牌層級，先請機關確認實際部署的版本與型號</td>
+</tr>
+<tr>
+<td>持續追蹤</td>
+<td>1,221</td>
+<td>—</td>
+<td>產品關聯已建立，決標後尚無新增高危漏洞；新情報進來時自動重新評估</td>
+</tr>
+<tr>
+<td>排除關聯</td>
+<td>329</td>
+<td>—</td>
+<td>原廠標示不受影響、版本已排除、雲端訂閱持續更新、後續已汰換，或低信心候選不派單</td>
+</tr>
+</tbody>
+</table>
+<p>用 10/31 之後真實的外部增量（CISA KEV 新增與 EPSS 躍升，共 39 筆）回放重評：110 筆既有產品關聯的決策分數變動 1 分以上或處理動作改變（涉及 39 個機關），其中 37 筆處理動作轉移（涉及 26 個機關）。改變的關聯全部是標案只推得出廠牌、沒有對到產品的（110 筆），這類變化只代表「請確認是否持有」；所屬廠牌或產品多了原本漏洞表沒有的新 KEV 紀錄的有 102 筆（公布日只能用 KEV 列入日）。原廠 CSAF／VEX、OSV、SBOM 目前只有虛構的格式範本，沒有計入。可在 <a href="decision_engine.html"><code>decision_engine.html</code></a> 離線互動操作。</p>
+<p>涉及機關最多的廠牌：</p>
+<table>
+<thead>
+<tr>
+<th>廠牌／原廠</th>
+<th>機關數</th>
+<th>標案數</th>
+<th>怎麼賣進機關的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apple</td>
+<td>286</td>
+<td>389</td>
+<td>集中在一家廠商</td>
+</tr>
+<tr>
+<td>Microsoft</td>
+<td>239</td>
+<td>665</td>
+<td>多家經銷商</td>
+</tr>
+<tr>
+<td>Adobe</td>
+<td>129</td>
+<td>279</td>
+<td>多家經銷商</td>
+</tr>
+<tr>
+<td>哈瑪星科技</td>
+<td>79</td>
+<td>246</td>
+<td>原廠直接得標</td>
+</tr>
+<tr>
+<td>凱發科技</td>
+<td>60</td>
+<td>123</td>
+<td>原廠直接得標</td>
+</tr>
+<tr>
+<td>凌網資訊</td>
+<td>58</td>
+<td>112</td>
+<td>原廠直接得標</td>
+</tr>
+</tbody>
+</table>
+<h2>幾個發現</h2>
+<ul>
+<li><strong>警訊可以只發給該看的機關。</strong> 拿資安院漏洞警訊來試：有漏洞編號的 300 則裡，208 則（69.3%）能用採購紀錄點出該通知的機關，一則的中位數是 15 個。資料裡有決標紀錄的機關共 4,003 個，不必每一則都發給全部機關。</li>
+<li><strong>通知原廠，不一定到得了機關。</strong> 42 個廠牌是經過多家經銷商賣進 417 個機關的，只能一個一個機關通知；原廠自己得標的 54 個廠牌涵蓋 396 個機關，通知原廠一家就能帶到。</li>
+<li><strong>有些產品已經過了原廠的支援期限。</strong> 生命週期資料對得上的 352 筆標案裡，25 筆、20 個機關的產品已過支援期限。最多的是 Office 2021：2026-10-13 終止支援，13 個機關的案名寫明買的是這一版，另外 7 個機關依決標日推估可能是。</li>
+<li><strong>軟體元件清單（SBOM）還很少。</strong> 115 年套裝軟體共契的 5,801 個品項裡，標示提供 SBOM 的只有 555 個（9.6%）。決標公告上看得到、共契又有品項的 80 個廠牌裡，有提供的只有 11 個。</li>
+</ul>
+<h2>如果能改制度：該要求廠商揭露什麼</h2>
+<p>前面每一次推不下去，都是因為公開資料少了某個欄位。把每個缺口量成數字，就是該要求揭露的清單，並對照歐盟《網路韌性法》與 NIS2 指令已經怎麼要求。</p>
+<table>
+<thead>
+<tr>
+<th>編號</th>
+<th>建議要求揭露</th>
+<th>量到的缺口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>產品是什麼：廠牌、產品名稱、型號，加上通用的產品識別碼</td>
+<td>36.3% 的標案不知道是哪個牌子的產品</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>原廠是誰：立約商或得標廠商不是原廠時，寫明原廠的名稱與聯絡方式</td>
+<td>知道廠牌的標案只有 8.2%</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>軟體裡用了哪些元件：軟體物料清單（SBOM），採機器可讀的格式</td>
+<td>共契品項只有 9.6% 標示提供 SBOM</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>版本與終止支援日</td>
+<td>沒有版本，一件標案對到的漏洞中位數仍有 108 個</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>漏洞通報窗口，以及漏洞公布後通知訂購機關的責任</td>
+<td>42 個廠牌經過多家經銷商，通知原廠到不了機關</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>哪個機關訂了哪個品項（共契訂購紀錄）</td>
+<td>共契 437 個原廠，決標公告上看得到的只有 80 個</td>
+</tr>
+</tbody>
+</table>
+<p>完整說明、歐盟條文摘要與出處在 <code>out/full/揭露建議.md</code>。</p>
+<h2>這個作品的特點</h2>
+<ul>
+<li><strong>信心是量出來的。</strong> 每一種推論都先用遮蔽測試量準確率，再決定能不能用。</li>
+<li><strong>推不出來的也有交代。</strong> 每件標案都標明拆到哪一層；盲區、客製系統、服務類分開算，不混在一起。</li>
+<li><strong>不準的做法公開寫出來。</strong> 「同機關同類別就算同一個廠牌」，79 題只對 42 題；「用決標明細的品項名稱找廠牌」，13,814 件只多認出 24 件。這些都沒有接進管線，程式留著可以重跑。</li>
+<li><strong>每個數字都能重算。</strong> 這份文件、摘要、Excel 總表裡的數字都由程式從資料算出來，不是手填的。</li>
+<li><strong>給人看的和給程式讀的分開。</strong> 程式用英文欄名的 CSV；人看中文欄名的 Excel 總表、關係鏈圖與說明文件。</li>
+</ul>
+<h2>怎麼看成果</h2>
+<p>這個網站放的是下表有連結的兩個互動網頁；其他檔案在團隊的 repo 裡。</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>是什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>out/full/summary.md</code></td>
+<td>這次執行的重點數字</td>
+</tr>
+<tr>
+<td><code>out/full/潛在曝險總表.xlsx</code></td>
+<td>總表：中文欄名，可以篩選排序，公告可以直接點開。先看第一張工作表「先看這裡」</td>
+</tr>
+<tr>
+<td><a href="decision_engine.html"><code>decision_engine.html</code></a></td>
+<td>互動式多維度決策引擎：五維度雷達拆解、來源衝突檢視、新情報即時匯入重評模擬</td>
+</tr>
+<tr>
+<td><a href="chain_graph.html"><code>chain_graph.html</code></a></td>
+<td>互動式關係鏈圖，瀏覽器直接開。可以從廠牌、得標廠商或機關出發</td>
+</tr>
+<tr>
+<td><code>out/full/揭露建議.md</code></td>
+<td>共契規格該要求廠商揭露什麼</td>
+</tr>
+<tr>
+<td><code>out/full/notices/</code></td>
+<td>針對一個漏洞產生的通知草稿範例，每個機關一份</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>怎麼跑、每一步做什麼、輸出怎麼讀、已知限制</td>
+</tr>
+</tbody>
+</table>
+<h2>限制</h2>
+<ul>
+<li><strong>一半以上是盲區。</strong> 52.6% 的標案不知道背後是誰的產品，這裡的清單是「看得到的部分」。</li>
+<li><strong>準確率偏樂觀。</strong> 遮蔽測試的考題是案名肯寫廠牌的標案，跟案名籠統的標案不完全一樣。</li>
+<li><strong>只知道廠牌時，漏洞清單偏寬。</strong> 不知道是哪個產品，就只能列出這個廠牌的全部漏洞，當作上界。</li>
+<li><strong>沒有版本。</strong> 支援期限只對得上少數產品，續約與訂閱案看不出現在用哪一版。</li>
+<li><strong>本土應用系統只看得到原廠自己得標的標案。</strong> 別家廠商得標、案名又沒寫產品的，認不出來。</li>
+</ul>
+<p>每一項的細節在 <code>README.md</code> 的「已知限制」。</p>
+<h2>規範</h2>
+<ul>
+<li>只被動蒐集公開資料，沒有對任何機關或廠商的系統做掃描、探測或登入嘗試。</li>
+<li>輸出一律稱「潛在曝險」，不宣稱特定機關確定存在漏洞。</li>
+<li>主辦單位提供以外的資料來源，都列在 <code>data/external/README.md</code>，每個來源有自己的 <code>SOURCE.md</code>。</li>
+<li>程式與文件是用 AI 工具（Claude Code）協作完成的。</li>
+</ul>
+<h2>資料來源</h2>
+<p>決標公告取自政府電子採購網（經社群整理的 PCC-API 取得）；共同供應契約品項取自數位發展部數位產業署政府軟體採購網；
+CVE 與 CPE 取自美國 NIST 的 NVD；已知遭利用漏洞取自美國 CISA 的 KEV；台灣漏洞公告（TVN）、警示、警訊取自 TWCERT/CC。
+產品生命週期取自 endoflife.date；其餘外部來源見 <code>data/external/README.md</code>。</p>
+<h2 id="sources">出處與授權</h2>
+<p>主辦單位提供的三包資料：</p>
+<table>
+<thead>
+<tr>
+<th>資料</th>
+<th>來源</th>
+<th>授權與引用方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決標、招標公告</td>
+<td>政府電子採購網 <a href="https://web.pcc.gov.tw/">https://web.pcc.gov.tw/</a> ，經社群整理的 PCC-API <a href="https://pcc-api.openfun.app/">https://pcc-api.openfun.app/</a> 取得</td>
+<td>政府公開資訊。引用時請註明「政府電子採購網」</td>
+</tr>
+<tr>
+<td>共契品項目錄</td>
+<td>數位發展部數位產業署 政府軟體採購網 <a href="https://gsmarket.adi.gov.tw/">https://gsmarket.adi.gov.tw/</a></td>
+<td>政府公開資訊。引用時請註明出處</td>
+</tr>
+<tr>
+<td>CVE、CPE</td>
+<td>NIST National Vulnerability Database <a href="https://nvd.nist.gov/">https://nvd.nist.gov/</a></td>
+<td>美國政府著作，屬公共領域。請註明 NVD</td>
+</tr>
+<tr>
+<td>KEV</td>
+<td>CISA Known Exploited Vulnerabilities Catalog <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">https://www.cisa.gov/known-exploited-vulnerabilities-catalog</a></td>
+<td>CC0 1.0。請註明 CISA KEV</td>
+</tr>
+<tr>
+<td>TVN、警示、警訊</td>
+<td>TWCERT/CC <a href="https://www.twcert.org.tw/">https://www.twcert.org.tw/</a></td>
+<td>內容著作權屬 TWCERT/CC。本資料集只保留結構化欄位、短摘要與出處網址，完整內容請連回原頁面</td>
+</tr>
+</tbody>
+</table>
+<p>自行取得的外部資料（取得日期 2026-11-23 至 2026-11-24）：</p>
+<table>
+<thead>
+<tr>
+<th>內容</th>
+<th>發布者</th>
+<th>授權</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPSS 遭利用機率（最新與 10/31 兩份）</td>
+<td>FIRST</td>
+<td>免費公開，無明文授權條款</td>
+</tr>
+<tr>
+<td>KEV 最新版，與 10/31 之後新增的 24 筆</td>
+<td>CISA</td>
+<td>CC0 1.0</td>
+</tr>
+<tr>
+<td>產品生命週期（發布日、終止支援日）</td>
+<td>endoflife.date</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>CWE 編號對照</td>
+<td>MITRE</td>
+<td>MITRE 授權，轉載要附版權聲明</td>
+</tr>
+<tr>
+<td>2018–2021 年高風險 CVE 與受影響產品，欄位與官方相同</td>
+<td>NIST NVD</td>
+<td>公共領域；轉換後的檔案要寫「衍生自 NVD 資料」</td>
+</tr>
+<tr>
+<td>決標公告明細：投標廠商統編、決標金額、履約起迄、品項、原產地、限制性招標依據、敏感性標示</td>
+<td>政府電子採購網（經 PCC-API）</td>
+<td>政府公開資訊</td>
+</tr>
+<tr>
+<td>得標廠商的統編、資本額、設立日、行業</td>
+<td>財政部財政資訊中心（稅籍登記）</td>
+<td>政府資料開放授權條款第 1 版</td>
+</tr>
+<tr>
+<td>軟體共契每個品項的立約商（含統編）、認證與 SBOM 標記</td>
+<td>數位產業署政府軟體採購網</td>
+<td>政府網站資料開放宣告，須標示出處</td>
+</tr>
+<tr>
+<td>NCC 電信設備審驗合格清單：申請廠商、廠牌、型號</td>
+<td>NCC</td>
+<td>政府資料開放授權條款第 1 版</td>
+</tr>
+<tr>
+<td>標檢局商品驗證登錄與授權</td>
+<td>標檢局</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>政府機關名錄與官方 4,220 個機關的對照</td>
+<td>國發會等，經政府資料開放平臺</td>
+<td>政府資料開放授權條款第 1 版</td>
+</tr>
+<tr>
+<td>各級學校名錄</td>
+<td>教育部</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>財物最低使用年限（資訊設備）</td>
+<td>主計總處</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>從官方 TVN 整理的「廠商＋產品」清單</td>
+<td>由官方資料衍生</td>
+<td>—</td>
+</tr>
+<tr>
+<td>台灣的 CVE 編號機構（CNA）</td>
+<td>CVE Program</td>
+<td>見 SOURCE.md</td>
+</tr>
+<tr>
+<td>TISSA 會員名錄的資安產品</td>
+<td>TISSA</td>
+<td>網站標示版權所有，無授權聲明</td>
+</tr>
+<tr>
+<td>兩家立約商公開的硬體共契入選產品表</td>
+<td>伯仲資訊、網達</td>
+<td>廠商文件，無授權聲明</td>
+</tr>
+<tr>
+<td>CVE 的利用情況標記（是否有現成檢測樣板、是否與勒索軟體有關）</td>
+<td>POJIA（cve.pojia.ai）</td>
+<td>服務條款禁止大量抓取與分享金鑰</td>
+</tr>
+<tr>
+<td>資安院「漏洞警訊公告」</td>
+<td>國家資通安全研究院</td>
+<td>著作權聲明允許合理範圍內標示出處後引用</td>
+</tr>
+<tr>
+<td>TACERT 安全通報（含漏洞預警）</td>
+<td>臺灣學術網路危機處理中心</td>
+<td>網站只標示版權所有，無授權聲明</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>CVE 與 CPE 衍生自 NIST NVD 資料（公共領域）；本作品未經 NVD 背書或認證。</li>
+<li>標示「政府資料開放授權條款第 1 版」的資料，依該條款釋出：<a href="https://data.gov.tw/license">https://data.gov.tw/license</a>。</li>
+<li>CWE 編號對照取自 MITRE CWE，Copyright © The MITRE Corporation；<em>CWE is a trademark of The MITRE Corporation.</em></li>
+<li>全部都是被動取得的公開資料，沒有對任何機關或廠商的系統做掃描、探測或登入嘗試。</li>
+</ul>
+</article>
+<footer>網頁產生於 2026-12-07，內容來自團隊 repo 的 commit <code>873c6b6</code>；資料截至 2026-10-30。</footer>
+</main>
+</body>
+</html>
